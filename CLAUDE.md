@@ -27,6 +27,9 @@ A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. 
 - **Pointer events:** Always `setPointerCapture()` on drag/resize start
 - **Minimize:** Use `display: none`, never unmount (preserves state)
 - **CSS scoping:** `.desktop-icon .pixel-icon` (shadow), not `.pixel-icon` (all icons)
+- **Tooltips:** `XPTooltip` wrapper component with `#ffffe1` XP styling
+- **Context menus:** `ContextMenu` component with discriminated union `MenuItem` type (separator | action item)
+- **Keyboard handlers:** Use refs + effect callback pattern to avoid stale closures in long-lived listeners
 
 ## Before Committing
 ```bash
@@ -42,7 +45,9 @@ pnpm verify  # typecheck && test && build
 - **Tier 1:** Deploy blockers ✅ DONE (sounds, icons, OG image, git repo initialized)
 - **Tier 2:** Functional bugs ✅ DONE (minimize, drag/resize, pointer cleanup, clamp-all)
 - **Tier 3:** Visual fidelity ✅ DONE (title bar, borders, shadows, selection blue, buttons, taskbar, start button, icons, power overlay, **login screen redesign**)
-- **Tier 4+:** Features (right-click menus, tooltips), content, housekeeping — deferred
+- **Tier 4:** XP Features ✅ DONE (right-click context menus on desktop/icons/taskbar, XP-style tooltips, Alt+F4 + Esc shortcuts)
+- **Tier 5:** Content Polish ✅ DONE (fixed hardcoded mailto, added Creative Portfolio link, Recycle Bin easter eggs)
+- **Tier 6:** Housekeeping — deferred (dead code cleanup, Tailwind removal, etc.)
 
 ## Testing & Quality
 - **Unit tests:** 19 passing (Vitest)
