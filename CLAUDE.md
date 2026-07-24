@@ -1,7 +1,7 @@
 # Shelvi's Portfolio XP
 
 ## Project Overview
-A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. Built with React 19 + Vite. Deployed to Vercel at `https://shelvi-xp-portfolio.vercel.app/`.
+A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. Built with React 19 + Vite. Deployed to Vercel at `https://shelvi-xp-portfolio.vercel.app/`. GitHub repo: `shelmecha/Shelvi-XP-ort`.
 
 ## Architecture
 - **Framework:** React 19 + Vite (hand-written CSS, no Tailwind usage)
@@ -20,6 +20,7 @@ A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. 
 - **Icons:** `image-rendering: pixelated`, shadows on desktop icons only
 - **Buttons:** `#003c74` border (Luna dark blue, NOT `#777` gray)
 - **Taskbar top:** Bright `#3f8cf3` (NOT dark)
+- **Login screen:** Deep navy gradient `#1f3f7a → #3a6cb8`, glowing 80px left stripe, flag logo, user tile, "Turn off computer" footer
 
 ## Code Patterns
 - **Window state:** Immutable reducer in `windowState.ts`
@@ -38,6 +39,19 @@ pnpm verify  # typecheck && test && build
 - **Source:** GitHub (auto-deploy on push)
 
 ## Scope Status
-- **Tier 1–2:** Deploy blockers + bugs ✅ DONE
-- **Tier 3:** Visual fidelity ✅ DONE
-- **Tier 4+:** Features, content, housekeeping — deferred
+- **Tier 1:** Deploy blockers ✅ DONE (sounds, icons, OG image, git repo initialized)
+- **Tier 2:** Functional bugs ✅ DONE (minimize, drag/resize, pointer cleanup, clamp-all)
+- **Tier 3:** Visual fidelity ✅ DONE (title bar, borders, shadows, selection blue, buttons, taskbar, start button, icons, power overlay, **login screen redesign**)
+- **Tier 4+:** Features (right-click menus, tooltips), content, housekeeping — deferred
+
+## Testing & Quality
+- **Unit tests:** 19 passing (Vitest)
+- **Type checking:** Zero errors (TypeScript)
+- **E2E tests:** Playwright (a11y via axe-core)
+- **Verification:** `pnpm verify` runs typecheck + test + build
+
+## Git & Deployment
+- **Local:** `C:\Users\Shelvi\Downloads\Portolio XP\Retro Portfolio Website\`
+- **GitHub:** `https://github.com/shelmecha/Shelvi-XP-ort`
+- **Vercel:** Auto-deploy on push to `master`
+- **Initial commit:** 121 files, login screen redesign included
