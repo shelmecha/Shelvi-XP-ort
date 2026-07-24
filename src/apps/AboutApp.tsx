@@ -1,5 +1,5 @@
 import shelviPortrait from "../assets/shelvi-portrait.webp"
-import { contactEmail, portfolioSourceUrl } from "../data/portfolio"
+import { contactEmail, creativePortfolioUrl, portfolioSourceUrl } from "../data/portfolio"
 import type { PortfolioAppId } from "../types"
 import { PixelIcon } from "../components/PixelIcon"
 
@@ -83,10 +83,18 @@ export function AboutApp({ onOpenApp }: AboutAppProps) {
           </ul>
         </section>
         <footer className="about-source">
-          <PixelIcon name="external" size={22} />
-          <a href={portfolioSourceUrl} target="_blank" rel="noreferrer">
-            View the published portfolio source
-          </a>
+          <div>
+            <PixelIcon name="external" size={22} />
+            <a href={portfolioSourceUrl} target="_blank" rel="noreferrer">
+              View the published portfolio source
+            </a>
+          </div>
+          <div>
+            <PixelIcon name="external" size={22} />
+            <a href={creativePortfolioUrl} target="_blank" rel="noreferrer">
+              Shelvi&apos;s Creative Portfolio
+            </a>
+          </div>
         </footer>
       </main>
     </div>

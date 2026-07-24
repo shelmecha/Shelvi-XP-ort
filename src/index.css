@@ -612,6 +612,64 @@ a:focus-visible,
 .tray-balloon-close:hover { border-color: #8a9eae !important; background: #fff !important; }
 .tray-balloon-action { position: relative; z-index: 1; width: auto !important; height: auto !important; padding: 0 !important; color: #0645ad; text-decoration: underline; font-weight: 700; }
 
+/* XP Tooltips */
+.xp-tooltip-anchor { display: contents; }
+.xp-tooltip {
+  position: fixed;
+  z-index: 10020;
+  padding: 2px 5px;
+  border: 1px solid #000;
+  background: #ffffe1;
+  color: #111;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Context menu */
+.xp-context-menu {
+  position: fixed;
+  z-index: 10010;
+  min-width: 160px;
+  padding: 2px;
+  border: 1px solid #808080;
+  background: #fff;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+.xp-context-menu button {
+  display: block;
+  width: 100%;
+  padding: 4px 24px 4px 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #111;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.xp-context-menu button:hover:not(:disabled),
+.xp-context-menu button:focus-visible:not(:disabled) {
+  border-color: #316ac5;
+  background: #316ac5;
+  color: #fff;
+  outline: none;
+}
+
+.xp-context-menu button.is-bold { font-weight: 700; }
+.xp-context-menu button:disabled { color: #808080; }
+
+.xp-context-separator {
+  height: 1px;
+  margin: 3px 2px;
+  background: #d7d7d7;
+}
+
 /* Start menu */
 .start-menu-backdrop {
   position: fixed;
@@ -858,7 +916,8 @@ a:focus-visible,
 .about-results li strong, .about-results li span { display: block; }
 .about-results li strong { margin-bottom: 4px; color: #174b87; font-size: 11px; }
 .about-results li span { color: #56687a; font-size: 10px; line-height: 1.4; }
-.about-source { margin-top: 22px; display: flex; align-items: center; gap: 6px; font-size: 10px; }
+.about-source { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 10px; }
+.about-source > div { display: flex; align-items: center; gap: 6px; }
 .about-source a { color: #0645ad; }
 
 /* Projects */
@@ -1029,7 +1088,10 @@ a:focus-visible,
 .recycle-app { min-height: 100%; padding: 36px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(135deg, #fff, #eaf3fa); }
 .recycle-app h1 { margin: 11px 0 4px; color: #17487d; font-family: "Trebuchet MS", sans-serif; font-size: 19px; }
 .recycle-app p { margin: 0; color: #607386; font-size: 10px; }
-.recycle-easter-egg { margin-top: 17px; padding: 7px 10px; border: 1px inset #b4b4aa; background: #fff; color: #39734a; font: 9px "Courier New", monospace; }
+.recycle-items { list-style: none; margin: 12px 0 0; padding: 0; width: 100%; max-width: 360px; text-align: left; }
+.recycle-items li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; font-size: 10px; color: #444; }
+.recycle-items li:nth-child(odd) { background: #f2f5f8; }
+.recycle-hint { margin-top: 10px; font-style: italic; }
 
 /* Branded startup, login, and shutdown */
 .startup-screen,

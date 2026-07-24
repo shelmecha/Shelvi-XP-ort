@@ -17,6 +17,9 @@ import unitedFitnessIntake from "../assets/project-previews/united-fitness-2.web
 export const portfolioSourceUrl =
   "https://shelvialferez.notion.site/Hi-I-m-Shelvi-0a6c25fde13e8295b5cd01cbad5f44ab"
 
+export const creativePortfolioUrl =
+  "https://shelvialferez.notion.site"
+
 export const contactEmail = "shelvimaealferez@gmail.com"
 
 export const appDefinitions: Record<PortfolioAppId, AppDefinition> = {

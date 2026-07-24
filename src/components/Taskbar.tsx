@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { appDefinitions } from "../data/portfolio"
 import type { PortfolioAppId, WindowState } from "../types"
 import { PixelIcon } from "./PixelIcon"
+import { XPTooltip } from "./XPTooltip"
 
 interface TaskbarProps {
   windows: Record<PortfolioAppId, WindowState>
@@ -57,7 +58,7 @@ export function Taskbar({
   }
 
   return (
-    <footer className="taskbar" aria-label="Windows taskbar">
+    <footer className="taskbar" aria-label="Windows taskbar" onContextMenu={(e) => e.preventDefault()}>
       <button
         className={`start-button ${startOpen ? "is-pressed" : ""}`}
         type="button"
@@ -91,22 +92,26 @@ export function Taskbar({
         })}
       </div>
       <div className="system-tray">
-        <button
-          className={soundEnabled ? "sound-on" : ""}
-          type="button"
-          aria-label={`${soundEnabled ? "Disable" : "Enable"} interface sounds`}
-          onClick={onToggleSound}
-        >
-          <PixelIcon name="volume" size={15} />
-          {!soundEnabled && <span className="muted-mark">×</span>}
-        </button>
-        <button
-          type="button"
-          aria-label="Show portfolio notification"
-          onClick={() => setShowBalloon(true)}
-        >
-          <PixelIcon name="network" size={15} />
-        </button>
+        <XPTooltip text={soundEnabled ? "Volume: On" : "Volume: Muted"}>
+          <button
+            className={soundEnabled ? "sound-on" : ""}
+            type="button"
+            aria-label={`${soundEnabled ? "Disable" : "Enable"} interface sounds`}
+            onClick={onToggleSound}
+          >
+            <PixelIcon name="volume" size={15} />
+            {!soundEnabled && <span className="muted-mark">×</span>}
+          </button>
+        </XPTooltip>
+        <XPTooltip text="Portfolio notification">
+          <button
+            type="button"
+            aria-label="Show portfolio notification"
+            onClick={() => setShowBalloon(true)}
+          >
+            <PixelIcon name="network" size={15} />
+          </button>
+        </XPTooltip>
         <Clock />
       </div>
       {showBalloon && !startOpen && (

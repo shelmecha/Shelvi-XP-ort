@@ -172,7 +172,6 @@ export function XPWindow({
           type="button"
           className="xp-titlebar-icon"
           aria-label={`Application menu for ${definition.taskbarTitle}`}
-          title="Double-click to close"
           onPointerDown={(event) => event.stopPropagation()}
           onDoubleClick={(event) => {
             event.stopPropagation()

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AppContent } from "./apps/AppContent"
 import { type SystemSound, useSystemSounds } from "./audio/systemSounds"
+import { ContextMenu, type MenuItem } from "./components/ContextMenu"
 import { DesktopIcon } from "./components/DesktopIcon"
 import { PowerDialog, type PowerDialogMode } from "./components/PowerDialog"
 import { StartMenu } from "./components/StartMenu"
@@ -19,6 +20,12 @@ interface SelectionBox {
   top: number
   width: number
   height: number
+}
+
+interface ContextMenuState {
+  x: number
+  y: number
+  items: MenuItem[]
 }
 
 const BOOT_SESSION_KEY = "shelvi-xp-boot-v2"
@@ -53,7 +60,10 @@ export default function App() {
   const playSystemSound = useSystemSounds(soundEnabled)
   const [previewProjectId, setPreviewProjectId] = useState(projects[0].id)
   const [overlayMode, setOverlayMode] = useState<OverlayMode>(initialOverlayMode)
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
   const transitionCleanupRef = useRef<(() => void) | null>(null)
+
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
   const finishLogin = useCallback(() => {
     window.sessionStorage.setItem(BOOT_SESSION_KEY, "complete")
@@ -64,12 +74,31 @@ export default function App() {
     return () => transitionCleanupRef.current?.()
   }, [])
 
-  useEffect(() => {
-    const closeStart = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setStartOpen(false)
+  const keyboardRef = useRef<(event: KeyboardEvent) => void>(() => {})
+  keyboardRef.current = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      if (contextMenu) { closeContextMenu(); return }
+      if (powerDialog) { setPowerDialog(null); return }
+      if (startOpen) { setStartOpen(false); return }
+      if (activeId && windows[activeId]?.open) {
+        closeApp(activeId)
+        playSystemSound("menu")
+      }
+      return
     }
-    window.addEventListener("keydown", closeStart)
-    return () => window.removeEventListener("keydown", closeStart)
+    if (event.altKey && event.key === "F4") {
+      event.preventDefault()
+      if (activeId && windows[activeId]?.open) {
+        closeApp(activeId)
+        playSystemSound("menu")
+      }
+    }
+  }
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => keyboardRef.current(event)
+    window.addEventListener("keydown", handler)
+    return () => window.removeEventListener("keydown", handler)
   }, [])
 
   const runTransition = useCallback(
@@ -167,6 +196,50 @@ export default function App() {
       id="desktop"
       className="desktop-shell"
       tabIndex={-1}
+      onContextMenu={(event) => {
+        if (overlayMode) return
+        const target = event.target as HTMLElement
+        if (target.closest(".xp-window, .taskbar, .start-menu, .start-menu-backdrop, .power-dialog-backdrop")) return
+        event.preventDefault()
+        const iconEl = target.closest<HTMLElement>(".desktop-icon")
+        if (iconEl) {
+          const appId = iconEl.dataset.appId as PortfolioAppId
+          const def = appDefinitions[appId]
+          setSelectedIcons([appId])
+          setContextMenu({
+            x: event.clientX,
+            y: event.clientY,
+            items: [
+              { label: "Open", bold: true, action: () => openApp(appId) },
+              { label: "Explore", action: () => openApp(appId) },
+              { separator: true },
+              { label: `Rename "${def.desktopLabel}"`, disabled: true },
+              { label: "Create Shortcut", disabled: true },
+              { label: "Delete", disabled: true },
+              { separator: true },
+              { label: "Properties", disabled: true },
+            ],
+          })
+        } else {
+          setContextMenu({
+            x: event.clientX,
+            y: event.clientY,
+            items: [
+              { label: "Arrange Icons by Name", disabled: true },
+              { label: "Arrange Icons by Type", disabled: true },
+              { separator: true },
+              { label: "Refresh", action: () => window.location.reload() },
+              { separator: true },
+              { label: "Paste", disabled: true },
+              { label: "Paste Shortcut", disabled: true },
+              { separator: true },
+              { label: "New", disabled: true },
+              { separator: true },
+              { label: "Properties", disabled: true },
+            ],
+          })
+        }
+      }}
       onPointerDown={(event) => {
         const interactive = (event.target as HTMLElement).closest(
           ".desktop-icon, .xp-window, .taskbar, .start-menu, .start-menu-backdrop, .power-dialog-backdrop, .startup-screen, .login-screen, .shutdown-screen",
@@ -174,6 +247,7 @@ export default function App() {
         if (interactive) return
         setSelectedIcons([])
         setStartOpen(false)
+        closeContextMenu()
 
         if (mobile || event.button !== 0) return
         const startX = event.clientX
@@ -366,6 +440,15 @@ export default function App() {
           onStart={startPortfolio}
           onLogin={login}
           onRestart={() => setOverlayMode("startup")}
+        />
+      )}
+
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          items={contextMenu.items}
+          onClose={closeContextMenu}
         />
       )}
     </main>

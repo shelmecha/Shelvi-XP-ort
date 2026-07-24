@@ -2,6 +2,7 @@ import { useState } from "react"
 import shelviPortrait from "../assets/shelvi-portrait.webp"
 import {
   appDefinitions,
+  contactEmail,
   desktopAppIds,
   primaryAppIds,
 } from "../data/portfolio"
@@ -124,7 +125,7 @@ export function StartMenu({
             )
           })}
           <div className="start-menu-divider" />
-          <a href="mailto:shelvimaealferez@gmail.com" role="menuitem">
+          <a href={`mailto:${contactEmail}`} role="menuitem">
             <PixelIcon name="contact" size={24} />
             <span>Send an email</span>
           </a>
