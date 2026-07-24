@@ -1,0 +1,18 @@
+{
+  "title": "Shelvi Alferez — RevOps Architect | XP Portfolio",
+  "description": "Explore Shelvi Alferez's RevOps systems, automation projects, services, and playable retro games inside an interactive XP-inspired desktop.",
+  "language": "en",
+  "robots": {
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "openGraph": {
+    "image": "/og-image.png"
+  },
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}

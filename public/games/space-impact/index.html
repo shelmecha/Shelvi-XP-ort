@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#9bbc0f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 fill=%22%239bbc0f%22/><path d=%22M1 7h3l2-3h4l2 3h3v2h-3l-2 3H6L4 9H1z%22 fill=%22%230f380f%22/></svg>">
+  <title>Space Impact</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="Space Impact game">
+    <div id="stage">
+    <canvas id="screen" width="240" height="135" aria-label="Game screen"></canvas>
+
+    <section class="panel" id="menu" aria-label="Main menu">
+      <button id="achievements" class="icon-button icon-left medal-button" aria-label="Medals" title="Medals">★</button>
+      <button id="settings" class="icon-button" aria-label="Settings" title="Settings">⚙</button>
+      <div class="title-mark" aria-hidden="true">
+        <span>SPACE</span><span>IMPACT</span>
+      </div>
+      <button class="primary enter-button" id="enter-game">ENTER GAME</button>
+      <button class="shop-entry" id="ships">SHOP</button>
+    </section>
+
+    <section class="panel hidden setup-panel" id="launch-panel" aria-label="Game setup">
+      <button id="menu-back" class="icon-button icon-left" aria-label="Back" title="Back">◀</button>
+      <h2>SELECT MODE</h2>
+      <div class="mode-options" role="group" aria-label="Game mode">
+        <button class="selected" data-game-mode="normal">NORMAL</button>
+        <button data-game-mode="daily">DAILY</button>
+        <button data-game-mode="endless">ENDLESS</button>
+      </div>
+      <p class="setup-label">SELECT DIFFICULTY</p>
+      <div class="difficulty" role="group" aria-label="Difficulty">
+        <button data-difficulty="easy">EASY</button>
+        <button class="selected" data-difficulty="normal">MEDIUM</button>
+        <button data-difficulty="hard">HARD</button>
+        <button data-difficulty="nightmare">NIGHTMARE</button>
+      </div>
+      <button class="primary launch-start" id="start">START</button>
+    </section>
+
+    <section class="panel compact hidden" id="settings-panel" aria-label="Settings">
+      <h2>SETTINGS</h2>
+      <label class="setting-row"><span>SOUND</span><input id="sound-toggle" type="checkbox" checked><i></i></label>
+      <label class="setting-row"><span>ALWAYS ON TOP</span><input id="top-toggle" type="checkbox" checked><i></i></label>
+      <label class="slider-row"><span>WINDOW OPACITY</span><output id="opacity-value">100%</output></label>
+      <input id="opacity-slider" type="range" min="55" max="100" value="100" step="5">
+      <button id="controls-settings">CHANGE CONTROLS</button>
+      <button class="primary back">BACK</button>
+    </section>
+
+    <section class="panel compact hidden" id="controls-panel" aria-label="Control settings">
+      <h2>CONTROLS</h2>
+      <div id="control-list"></div>
+      <p class="remap-hint">SELECT AN ACTION, THEN PRESS A KEY</p>
+      <button class="primary" id="controls-back">BACK TO SETTINGS</button>
+    </section>
+
+    <section class="panel compact hidden" id="ships-panel" aria-label="Ship selection">
+      <h2>SHOP</h2>
+      <div id="ship-list"></div>
+      <button class="primary back">BACK</button>
+    </section>
+
+    <section class="panel compact hidden" id="achievements-panel" aria-label="Achievements">
+      <h2>MEDALS</h2>
+      <div id="achievement-list"></div>
+      <button class="primary back">BACK</button>
+    </section>
+
+    <section class="panel compact hidden" id="pause-panel" aria-label="Paused">
+      <h2>PAUSED</h2>
+      <button class="primary" id="resume">RESUME</button>
+      <button id="restart">RESTART</button>
+      <button id="quit">QUIT TO MENU</button>
+    </section>
+
+    <section class="panel compact hidden" id="result-panel" aria-label="Mission result">
+      <h2 id="result-title">MISSION OVER</h2>
+      <p id="result-score"></p>
+      <p id="result-best"></p>
+      <button class="primary" id="again">PLAY AGAIN</button>
+      <button id="result-menu">MAIN MENU</button>
+    </section>
+
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

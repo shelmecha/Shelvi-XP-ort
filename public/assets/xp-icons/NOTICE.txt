@@ -1,0 +1,10 @@
+XP-style icon assets
+
+Source: Windows XP High Resolution Icon Pack by marchmountain
+Repository: https://github.com/marchmountain/-Windows-XP-High-Resolution-Icon-Pack
+Release used as provenance reference: tag 02, "Windows XP Icons - PNG files"
+License: CC0-1.0 (public domain dedication)
+
+The source pack was supplied locally by the site owner. This website stores
+only resized PNG variants needed by the interface. Microsoft icon binaries and
+other assets distributed with Windows are not included.

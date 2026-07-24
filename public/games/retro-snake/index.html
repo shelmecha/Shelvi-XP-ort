@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <title>Retro Snake</title>
+  <link rel="icon" href="../../favicon.svg">
+  <style>
+    :root {
+      --screen: #9bbc0f;
+      --ink: #172006;
+      --soft-ink: #627c09;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--screen);
+      font-family: "Courier New", monospace;
+      user-select: none;
+    }
+
+    body {
+      position: relative;
+      border: 2px solid var(--ink);
+      box-shadow: inset 0 0 0 2px var(--soft-ink);
+      -webkit-app-region: drag;
+    }
+
+    canvas {
+      display: block;
+      width: 252px;
+      height: 156px;
+      image-rendering: pixelated;
+    }
+
+    #level-menu,
+    #message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: var(--screen);
+      text-align: center;
+    }
+
+    #level-menu { z-index: 4; }
+    #message { z-index: 2; }
+
+    #level-menu.hidden,
+    #message.hidden { display: none; }
+
+    h1 {
+      margin: 0;
+      font: 900 19px/1 "Courier New", monospace;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--soft-ink);
+    }
+
+    .menu-high {
+      margin: 4px 0 9px;
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .byline {
+      margin: 3px 0 0;
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .pixel-snake {
+      height: 9px;
+      margin-bottom: 3px;
+      font: 900 8px/9px "Courier New", monospace;
+      letter-spacing: -1px;
+    }
+
+    .pixel-snake span { margin-left: 7px; }
+
+    .menu-actions {
+      width: 152px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    button {
+      width: 72px;
+      height: 23px;
+      padding: 0;
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 900 10px "Courier New", monospace;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--soft-ink);
+    }
+
+    button:hover,
+    button:focus { background: var(--ink); color: var(--screen); outline: none; }
+
+    #resume {
+      width: 152px;
+      grid-column: 1 / -1;
+    }
+
+    .hidden { display: none !important; }
+
+    #hud-controls {
+      position: absolute;
+      z-index: 3;
+      top: 2px;
+      right: 3px;
+      display: flex;
+      gap: 3px;
+      -webkit-app-region: no-drag;
+    }
+
+    #hud-controls button {
+      width: 18px;
+      height: 13px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      box-shadow: none;
+      line-height: 1;
+    }
+
+    #hud-controls svg {
+      display: block;
+      width: 10px;
+      height: 9px;
+    }
+
+    .message-card {
+      min-width: 168px;
+      padding: 12px 10px 10px;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--soft-ink);
+    }
+
+    #message.simple .message-card {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+
+    #message-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    #message-subtitle {
+      display: block;
+      margin-top: 6px;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .message-actions {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 10px;
+      -webkit-app-region: no-drag;
+    }
+
+    .message-actions button {
+      width: 68px;
+      height: 22px;
+      font-size: 8px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="252" height="156" aria-label="Snake game board"></canvas>
+
+  <div id="hud-controls" class="hidden">
+    <button id="pause" type="button" aria-label="Pause">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>
+    </button>
+    <button id="home" type="button" aria-label="Home">
+      <svg viewBox="0 0 14 12" aria-hidden="true"><path d="M1 6 7 1l6 5v5H9V8H5v3H1Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <section id="level-menu" aria-label="Choose difficulty">
+    <div class="pixel-snake" aria-hidden="true">■■■■■<span>●</span></div>
+    <h1>RETRO SNAKE</h1>
+    <div class="byline">BY 9 DAYS WONDER</div>
+    <div class="menu-high">HIGH SCORE <span id="menu-high-number">000</span></div>
+    <div class="menu-actions">
+      <button type="button" data-level="easy">EASY</button>
+      <button type="button" data-level="hard">HARD</button>
+      <button id="resume" class="hidden" type="button">RESUME</button>
+    </div>
+  </section>
+
+  <div id="message" class="hidden" aria-live="polite">
+    <div class="message-card">
+      <strong id="message-title"></strong>
+      <span id="message-subtitle"></span>
+      <div id="message-actions" class="message-actions hidden">
+        <button id="message-primary" type="button">RESUME</button>
+        <button id="message-home" type="button">HOME</button>
+      </div>
+    </div>
+  </div>
+  <div id="status" class="sr-only" aria-live="polite"></div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const levelMenu = document.getElementById('level-menu');
+    const menuHighNumber = document.getElementById('menu-high-number');
+    const resumeButton = document.getElementById('resume');
+    const hudControls = document.getElementById('hud-controls');
+    const pauseButton = document.getElementById('pause');
+    const homeButton = document.getElementById('home');
+    const message = document.getElementById('message');
+    const messageTitle = document.getElementById('message-title');
+    const messageSubtitle = document.getElementById('message-subtitle');
+    const messageActions = document.getElementById('message-actions');
+    const messagePrimary = document.getElementById('message-primary');
+    const messageHome = document.getElementById('message-home');
+    const status = document.getElementById('status');
+
+    const SCREEN = '#9bbc0f';
+    const INK = '#172006';
+    const SOFT_INK = '#627c09';
+    const CELL = 8;
+    const HUD_HEIGHT = 17;
+    const COLS = 31;
+    const ROWS = 17;
+    const NORMAL_GROWTH = 1;
+    const POWER_GROWTH = 3;
+    const POWER_APPLE_SIZE = 12;
+    const POWER_APPLE_MIN_WAIT = 25;
+    const POWER_APPLE_MAX_WAIT = 55;
+    const POWER_APPLE_LIFETIME = 45;
+    const SPEEDS = { easy: 190, hard: 100 };
+    const DIRECTIONS = {
+      arrowup: { x: 0, y: -1 }, w: { x: 0, y: -1 },
+      arrowdown: { x: 0, y: 1 }, s: { x: 0, y: 1 },
+      arrowleft: { x: -1, y: 0 }, a: { x: -1, y: 0 },
+      arrowright: { x: 1, y: 0 }, d: { x: 1, y: 0 }
+    };
+
+    let snake = [];
+    let food = null;
+    let powerApple = null;
+    let powerAppleCooldown = 0;
+    let powerAppleLife = 0;
+    let direction = { x: 1, y: 0 };
+    let queuedDirection = direction;
+    let growthLeft = 0;
+    let digestPulses = [];
+    let score = 0;
+    let highScore = Number(localStorage.getItem('retroSnakeHighScore')) || 0;
+    let currentLevel = null;
+    let state = 'menu';
+    let timer = null;
+    let countdownTimer = null;
+    let gameAlive = false;
+    let audioContext = null;
+
+    menuHighNumber.textContent = padScore(highScore);
+
+    function padScore(value) {
+      return String(value).padStart(3, '0');
+    }
+
+    function resetSnake() {
+      snake = [
+        { x: 9, y: 8 }, { x: 8, y: 8 }, { x: 7, y: 8 },
+        { x: 6, y: 8 }, { x: 5, y: 8 }
+      ];
+      direction = { x: 1, y: 0 };
+      queuedDirection = direction;
+      growthLeft = 0;
+      digestPulses = [];
+      score = 0;
+      powerApple = null;
+      spawnFood();
+      resetPowerAppleClock();
+    }
+
+    function randomEmptyCell(excluded = []) {
+      const empty = [];
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const onSnake = snake.some(part => part.x === x && part.y === y);
+          const reserved = excluded.some(item => item && item.x === x && item.y === y);
+          if (!onSnake && !reserved) empty.push({ x, y });
+        }
+      }
+      return empty[Math.floor(Math.random() * empty.length)] || null;
+    }
+
+    function spawnFood() {
+      food = randomEmptyCell([powerApple]);
+    }
+
+    function resetPowerAppleClock() {
+      powerAppleCooldown = POWER_APPLE_MIN_WAIT + Math.floor(
+        Math.random() * (POWER_APPLE_MAX_WAIT - POWER_APPLE_MIN_WAIT + 1)
+      );
+      powerAppleLife = 0;
+    }
+
+    function updatePowerApple() {
+      if (powerApple) {
+        powerAppleLife--;
+        if (powerAppleLife <= 0) {
+          powerApple = null;
+          resetPowerAppleClock();
+        }
+        return;
+      }
+      powerAppleCooldown--;
+      if (powerAppleCooldown <= 0) {
+        powerApple = randomEmptyCell([food]);
+        powerAppleLife = POWER_APPLE_LIFETIME;
+      }
+    }
+
+    function startLevel(level) {
+      unlockAudio();
+      currentLevel = level;
+      clearTimers();
+      resetSnake();
+      gameAlive = true;
+      state = 'playing';
+      levelMenu.classList.add('hidden');
+      message.classList.add('hidden');
+      hudControls.classList.remove('hidden');
+      pauseButton.setAttribute('aria-label', 'Pause');
+      status.textContent = `${level} game started`;
+      draw();
+      timer = setInterval(step, SPEEDS[level]);
+    }
+
+    function endGame() {
+      state = 'over';
+      gameAlive = false;
+      clearTimers();
+      showMessage('GAME OVER', padScore(score), 'over');
+    }
+
+    function togglePause() {
+      if (state === 'playing') {
+        state = 'paused';
+        clearInterval(timer);
+        pauseButton.setAttribute('aria-label', 'Resume');
+        showMessage('PAUSED', padScore(score), 'paused');
+      } else if (state === 'paused') {
+        resumeWithCountdown();
+      }
+    }
+
+    function clearTimers() {
+      clearInterval(timer);
+      clearInterval(countdownTimer);
+      timer = null;
+      countdownTimer = null;
+    }
+
+    function openHome() {
+      if (!currentLevel) return;
+      clearTimers();
+      state = 'home';
+      message.classList.add('hidden');
+      hudControls.classList.add('hidden');
+      menuHighNumber.textContent = padScore(highScore);
+      resumeButton.classList.toggle('hidden', !gameAlive);
+      levelMenu.classList.remove('hidden');
+      status.textContent = 'Home menu';
+    }
+
+    function resumeWithCountdown() {
+      if (!currentLevel || !gameAlive) return;
+      clearTimers();
+      state = 'countdown';
+      levelMenu.classList.add('hidden');
+      hudControls.classList.remove('hidden');
+      pauseButton.setAttribute('aria-label', 'Pause');
+      let count = 3;
+      showMessage(String(count), 'GET READY');
+      status.textContent = 'Resuming in 3';
+      countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          showMessage(String(count), 'GET READY');
+          status.textContent = `Resuming in ${count}`;
+          return;
+        }
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        showMessage('GO!', '');
+        setTimeout(() => {
+          if (state !== 'countdown') return;
+          state = 'playing';
+          message.classList.add('hidden');
+          status.textContent = 'Game resumed';
+          timer = setInterval(step, SPEEDS[currentLevel]);
+        }, 350);
+      }, 650);
+    }
+
+    function showMessage(title, subtitle, mode = 'simple') {
+      messageTitle.textContent = title;
+      messageSubtitle.textContent = subtitle;
+      messageSubtitle.classList.toggle('hidden', !subtitle);
+      message.classList.toggle('simple', mode === 'simple');
+      messageActions.classList.toggle('hidden', mode === 'simple');
+      if (mode === 'paused') messagePrimary.textContent = 'RESUME';
+      if (mode === 'over') messagePrimary.textContent = 'RESTART';
+      message.classList.remove('hidden');
+    }
+
+    function unlockAudio() {
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!AudioEngine) return;
+      if (!audioContext) audioContext = new AudioEngine();
+      if (audioContext.state === 'suspended') audioContext.resume();
+    }
+
+    function playEatSound(isPowerUp = false) {
+      unlockAudio();
+      if (!audioContext) return;
+      const now = audioContext.currentTime;
+      const notes = isPowerUp ? [520, 760, 980] : [430, 690];
+      notes.forEach((frequency, index) => {
+        const start = now + index * 0.045;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'square';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.055, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.075);
+      });
+    }
+
+    function step() {
+      releaseDigestedGrowth();
+      direction = queuedDirection;
+      const head = {
+        x: snake[0].x + direction.x,
+        y: snake[0].y + direction.y
+      };
+      const hitsWall = head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS;
+      const eatingFood = food && head.x === food.x && head.y === food.y;
+      const eatingPowerApple = powerApple && head.x === powerApple.x && head.y === powerApple.y;
+      const bodyToCheck = growthLeft > 0 ? snake : snake.slice(0, -1);
+      const hitsSelf = bodyToCheck.some(part => part.x === head.x && part.y === head.y);
+
+      if (hitsWall || hitsSelf) {
+        endGame();
+        draw();
+        return;
+      }
+
+      snake.unshift(head);
+      if (eatingFood) {
+        score += 10;
+        playEatSound(false);
+        spawnFood();
+      }
+      if (eatingPowerApple) {
+        score += 30;
+        playEatSound(true);
+        powerApple = null;
+        resetPowerAppleClock();
+      }
+      if (eatingFood || eatingPowerApple) {
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem('retroSnakeHighScore', String(highScore));
+          menuHighNumber.textContent = padScore(highScore);
+        }
+      }
+
+      if (growthLeft > 0) growthLeft--;
+      else snake.pop();
+      advanceDigestion();
+      if (eatingFood) digestPulses.push({ index: 0, ready: false, growth: NORMAL_GROWTH });
+      if (eatingPowerApple) digestPulses.push({ index: 0, ready: false, growth: POWER_GROWTH });
+      updatePowerApple();
+      draw();
+    }
+
+    function releaseDigestedGrowth() {
+      digestPulses = digestPulses.filter(pulse => {
+        if (!pulse.ready) return true;
+        growthLeft += pulse.growth;
+        return false;
+      });
+    }
+
+    function advanceDigestion() {
+      digestPulses.forEach(pulse => {
+        if (pulse.index < snake.length - 1) pulse.index++;
+        else pulse.ready = true;
+      });
+    }
+
+    function drawHud() {
+      ctx.fillStyle = INK;
+      ctx.textBaseline = 'top';
+      ctx.font = 'bold 14px "Courier New"';
+      ctx.fillText(padScore(score), 4, 0);
+      ctx.fillStyle = SOFT_INK;
+      ctx.fillRect(3, HUD_HEIGHT - 1, canvas.width - 6, 1);
+    }
+
+    function drawFood() {
+      if (!food) return;
+      const x = food.x * CELL + 1;
+      const y = HUD_HEIGHT + food.y * CELL;
+      ctx.fillStyle = INK;
+      ctx.fillRect(x + 2, y, 3, 1);
+      ctx.fillRect(x + 1, y + 1, 5, 5);
+      ctx.fillRect(x + 2, y + 6, 3, 1);
+    }
+
+    function drawPowerApple() {
+      if (!powerApple) return;
+      const x = powerApple.x * CELL;
+      const y = HUD_HEIGHT + powerApple.y * CELL - 1;
+      ctx.fillStyle = powerAppleLife % 6 === 0 ? SOFT_INK : INK;
+      ctx.fillRect(x + 5, y, 2, 3);       // stem
+      ctx.fillRect(x + 7, y + 1, 4, 2);   // leaf
+      ctx.fillRect(x + 2, y + 3, 3, 2);   // left shoulder
+      ctx.fillRect(x + 7, y + 3, 3, 2);   // right shoulder
+      ctx.fillRect(x, y + 5, POWER_APPLE_SIZE, 4);
+      ctx.fillRect(x + 2, y + 9, 8, 2);
+    }
+
+    function drawSnake() {
+      snake.forEach((part, index) => {
+        const x = part.x * CELL + 2;
+        const y = HUD_HEIGHT + part.y * CELL + 1;
+        const hasDigestPulse = digestPulses.some(pulse => Math.min(pulse.index, snake.length - 1) === index);
+        ctx.fillStyle = INK;
+        if (hasDigestPulse) {
+          ctx.fillRect(x - 1, y - 1, 9, 9);
+          ctx.fillStyle = SCREEN;
+          ctx.fillRect(x + 2, y + 2, 3, 3);
+          ctx.fillStyle = INK;
+          ctx.fillRect(x + 3, y + 3, 1, 1);
+        } else {
+          ctx.fillRect(x, y, 7, 7);
+        }
+        if (index === 0) {
+          ctx.fillStyle = SCREEN;
+          if (direction.x !== 0) {
+            const eyeX = direction.x > 0 ? x + 5 : x + 1;
+            ctx.fillRect(eyeX, y + 1, 1, 1);
+            ctx.fillRect(eyeX, y + 5, 1, 1);
+          } else {
+            const eyeY = direction.y > 0 ? y + 5 : y + 1;
+            ctx.fillRect(x + 1, eyeY, 1, 1);
+            ctx.fillRect(x + 5, eyeY, 1, 1);
+          }
+        }
+      });
+    }
+
+    function draw() {
+      ctx.fillStyle = SCREEN;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawHud();
+      drawFood();
+      drawPowerApple();
+      drawSnake();
+    }
+
+    function setDirection(next) {
+      if (state !== 'playing') return;
+      if (next.x + direction.x === 0 && next.y + direction.y === 0) return;
+      queuedDirection = next;
+    }
+
+    document.querySelectorAll('[data-level]').forEach(button => {
+      button.addEventListener('click', () => startLevel(button.dataset.level));
+    });
+    pauseButton.addEventListener('click', togglePause);
+    homeButton.addEventListener('click', openHome);
+    resumeButton.addEventListener('click', resumeWithCountdown);
+    messagePrimary.addEventListener('click', () => {
+      if (state === 'paused') resumeWithCountdown();
+      else if (state === 'over') startLevel(currentLevel);
+    });
+    messageHome.addEventListener('click', openHome);
+
+    document.addEventListener('keydown', event => {
+      const key = event.key.toLowerCase();
+      if ((state === 'menu' || state === 'home') && (key === 'e' || key === '1')) startLevel('easy');
+      else if ((state === 'menu' || state === 'home') && (key === 'h' || key === '2')) startLevel('hard');
+      else if (state === 'home' && key === 'r' && gameAlive) resumeWithCountdown();
+      else if (DIRECTIONS[key]) {
+        event.preventDefault();
+        setDirection(DIRECTIONS[key]);
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        togglePause();
+      } else if (event.key === 'Enter' && state === 'over') {
+        startLevel(currentLevel);
+      }
+    });
+
+    resetSnake();
+    draw();
+  </script>
+</body>
+</html>
