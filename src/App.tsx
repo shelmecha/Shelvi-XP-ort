@@ -56,7 +56,11 @@ export default function App() {
   const [selectionBox, setSelectionBox] = useState<SelectionBox | null>(null)
   const [startOpen, setStartOpen] = useState(false)
   const [powerDialog, setPowerDialog] = useState<PowerDialogMode | null>(null)
-  const [soundEnabled, setSoundEnabled] = useState(false)
+  // Auto-boot implies sound: keeping this out of an effect keeps `runTransition`
+  // stable, so the boot effect below is not re-run mid-transition.
+  const [soundEnabled, setSoundEnabled] = useState(
+    () => initialOverlayMode() === "booting",
+  )
   const playSystemSound = useSystemSounds(soundEnabled)
   const [previewProjectId, setPreviewProjectId] = useState(projects[0].id)
   const [overlayMode, setOverlayMode] = useState<OverlayMode>(initialOverlayMode)
@@ -138,19 +142,12 @@ export default function App() {
     [playSystemSound],
   )
 
-  const startPortfolio = useCallback(
-    (withSound: boolean) => {
-      setSoundEnabled(withSound)
-      setOverlayMode("booting")
-      runTransition(
-        withSound ? "startup" : null,
-        withSound ? 4_200 : 850,
-        () => setOverlayMode("login"),
-        withSound,
-      )
-    },
-    [runTransition],
-  )
+  // Manual entry (after a restart). Only records intent — the boot effect below
+  // owns the startup sound and the progress timing for every path.
+  const startPortfolio = useCallback((withSound: boolean) => {
+    setSoundEnabled(withSound)
+    setOverlayMode("booting")
+  }, [])
 
   const login = useCallback(() => {
     setOverlayMode("signing-in")
@@ -191,13 +188,22 @@ export default function App() {
     [openApp],
   )
 
+  // Drive the automatic boot. Idempotent by design: the cleanup cancels the
+  // in-flight transition, so a StrictMode remount or a reload mid-boot restarts
+  // it instead of leaving the progress bar stuck forever.
   useEffect(() => {
-    if (overlayMode === "booting" && window.sessionStorage.getItem(BOOT_SESSION_KEY) !== "booting-started") {
-      window.sessionStorage.setItem(BOOT_SESSION_KEY, "booting-started")
-      setSoundEnabled(true)
-      runTransition("startup", 4_200, () => setOverlayMode("login"), true)
+    if (overlayMode !== "booting") return
+    runTransition(
+      soundEnabled ? "startup" : null,
+      soundEnabled ? 4_200 : 850,
+      () => setOverlayMode("login"),
+      soundEnabled,
+    )
+    return () => {
+      transitionCleanupRef.current?.()
+      transitionCleanupRef.current = null
     }
-  }, [overlayMode, runTransition])
+  }, [overlayMode, runTransition, soundEnabled])
 
   return (
     <main
