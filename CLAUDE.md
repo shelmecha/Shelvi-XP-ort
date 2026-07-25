@@ -22,6 +22,14 @@ A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. 
 - **Taskbar top:** Bright `#3f8cf3` (NOT dark)
 - **Login screen:** Deep navy gradient `#1f3f7a → #3a6cb8`, glowing 80px left stripe, flag logo, user tile, "Turn off computer" footer
 
+## Boot Sequence
+- **Flow:** Page load → auto-boot (progress bar + startup sound) → login screen → desktop
+- **Skips manual "Start" button:** `initialOverlayMode()` returns "booting" directly on first visit
+- **Auto-triggers:** useEffect watches overlayMode, plays startup sound & animates progress bar for 4.2s
+- **Session tracking:** `BOOT_SESSION_KEY` in sessionStorage prevents re-booting on refresh
+- **Completion state:** After login, BOOT_SESSION_KEY = "complete" — skips boot on reload
+- **Fallback:** If prefers-reduced-motion is set, shows login directly (accessibility)
+
 ## Code Patterns
 - **Window state:** Immutable reducer in `windowState.ts`
 - **Pointer events:** Always `setPointerCapture()` on drag/resize start
@@ -30,6 +38,7 @@ A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. 
 - **Tooltips:** `XPTooltip` wrapper component with `#ffffe1` XP styling
 - **Context menus:** `ContextMenu` component with discriminated union `MenuItem` type (separator | action item)
 - **Keyboard handlers:** Use refs + effect callback pattern to avoid stale closures in long-lived listeners
+- **Transitions:** `runTransition()` callback handles sound playback + fallback timing for boot/login/logoff
 
 ## Before Committing
 ```bash
@@ -44,9 +53,9 @@ pnpm verify  # typecheck && test && build
 ## Scope Status
 - **Tier 1:** Deploy blockers ✅ DONE (sounds, icons, OG image, git repo initialized)
 - **Tier 2:** Functional bugs ✅ DONE (minimize, drag/resize, pointer cleanup, clamp-all)
-- **Tier 3:** Visual fidelity ✅ DONE (title bar, borders, shadows, selection blue, buttons, taskbar, start button, icons, power overlay, **login screen redesign**)
+- **Tier 3:** Visual fidelity ✅ DONE (title bar, borders, shadows, selection blue, buttons, taskbar, start button, icons, power overlay, login screen redesign)
 - **Tier 4:** XP Features ✅ DONE (right-click context menus on desktop/icons/taskbar, XP-style tooltips, Alt+F4 + Esc shortcuts)
-- **Tier 5:** Content Polish ✅ DONE (fixed hardcoded mailto, added Creative Portfolio link, Recycle Bin easter eggs)
+- **Tier 5:** Content Polish ✅ DONE (fixed hardcoded mailto, added Creative Portfolio link, Recycle Bin easter eggs, **automatic PC boot sequence**)
 - **Tier 6:** Housekeeping — deferred (dead code cleanup, Tailwind removal, etc.)
 
 ## Testing & Quality
@@ -56,7 +65,29 @@ pnpm verify  # typecheck && test && build
 - **Verification:** `pnpm verify` runs typecheck + test + build
 
 ## Git & Deployment
-- **Local:** `C:\Users\Shelvi\Downloads\Portolio XP\Retro Portfolio Website\`
+- **Local:** `C:\Users\Shelvi\Documents\GitHub\Shelvi XP ort\`
 - **GitHub:** `https://github.com/shelmecha/Shelvi-XP-ort`
-- **Vercel:** Auto-deploy on push to `master`
-- **Initial commit:** 121 files, login screen redesign included
+- **Vercel:** Auto-deploy on push to `master` at `https://shelvi-xp-portfolio.vercel.app/`
+- **Current:** 122 commits, full boot sequence with auto-play
+
+## Next Plan (Tier 6+)
+
+### Tier 6: Housekeeping & Optimization
+- Dead code cleanup (remove unused `startPortfolio` callback if no longer used in UI)
+- Remove Tailwind CSS (1,227 lines — entirely hand-written now, 0% Tailwind utility usage)
+- Review and optimize asset loading (sounds, images preload strategy)
+- Consider light/dark theme toggle (XP Luna has high contrast variant)
+
+### Tier 7: Enhanced Experience
+- **Mobile responsiveness:** Currently clamps to 640px width. Add touch-friendly window controls
+- **Keyboard navigation:** Tab through windows, Alt+Tab simulation for window switching
+- **More portfolio content:** Additional project details, skills matrix, timeline view
+- **Sound toggle UI:** Add audible feedback toggle in settings/system tray equivalent
+- **Recycle bin full state:** Animate "empty" vs "full" icon states based on interaction
+
+### Tier 8: Optional Polish
+- Window snap-to-grid when dragging
+- Cascading window open animation
+- Taskbar button grouping (multiple instances of same app)
+- System time display in taskbar (synced to actual time, updates live)
+- Registry/ini file editor window (Easter egg for deep XP fans)
