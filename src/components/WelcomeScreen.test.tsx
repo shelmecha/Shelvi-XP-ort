@@ -19,6 +19,12 @@ describe("WelcomeScreen", () => {
     expect(onStart).toHaveBeenCalledWith(true)
   })
 
+  it("reports hardware on the power-on self test", () => {
+    render(<WelcomeScreen mode="post" {...defaultProps} />)
+    expect(screen.getByText(/Luna Core BIOS v2\.03/)).toBeVisible()
+    expect(screen.getByText(/Press DEL to enter SETUP/)).toBeVisible()
+  })
+
   it("uses Shelvi's profile as the login action", () => {
     const onLogin = vi.fn()
     render(

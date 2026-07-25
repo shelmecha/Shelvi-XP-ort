@@ -23,9 +23,16 @@ A Windows XP Luna-themed portfolio website showcasing RevOps architecture work. 
 - **Login screen:** Deep navy gradient `#1f3f7a → #3a6cb8`, glowing 80px left stripe, flag logo, user tile, "Turn off computer" footer
 
 ## Boot Sequence
-- **Flow:** Page load → auto-boot (progress bar + startup sound) → login screen → desktop
-- **Skips manual "Start" button:** `initialOverlayMode()` returns "booting" directly on first visit
-- **Auto-triggers:** useEffect watches overlayMode, plays startup sound & animates progress bar for 4.2s
+- **Flow:** Page load → BIOS POST (2.45s) → branded splash (4.2s, startup sound) → login screen → desktop
+- **Skips manual "Start" button:** `initialOverlayMode()` returns "post" directly on first visit
+- **Auto-triggers:** one useEffect watches overlayMode and owns both stages — `post` runs a
+  silent timer to "booting", `booting` plays the startup sound and animates the marquee
+- **POST screen:** `BiosPost` in `WelcomeScreen.tsx` reveals `postLines` one per 150ms
+  (processor, memory test, IDE detection, DMI pool). Award-style CRT text mode + scanlines.
+- **CRT feel:** `crt-power-on` keyframes flash and expand each screen so the display reads
+  as waking up rather than fading in
+- **Manual gate:** `startup` mode (standby readout + Start with sound / Continue silently) is
+  only reached after a restart — it re-arms audio with a real click, then re-enters `post`
 - **Session tracking:** `BOOT_SESSION_KEY` in sessionStorage prevents re-booting on refresh
 - **Completion state:** After login, BOOT_SESSION_KEY = "complete" — skips boot on reload
 - **Fallback:** If prefers-reduced-motion is set, shows login directly (accessibility)

@@ -1095,6 +1095,8 @@ a:focus-visible,
 
 /* Branded startup, login, and shutdown */
 .startup-screen,
+.post-screen,
+.boot-screen,
 .login-screen,
 .shutdown-screen {
   position: fixed;
@@ -1112,6 +1114,106 @@ a:focus-visible,
   justify-content: center;
   background: #050505;
 }
+
+/* Monitor still asleep: faint standby readout above the brand */
+.startup-standby {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #4c4c4c;
+  font: 10px "Lucida Console", monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.startup-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0a52a;
+  box-shadow: 0 0 5px #f0a52a;
+  animation: startup-led-pulse 1.9s ease-in-out infinite;
+}
+
+/* BIOS power-on self test — CRT text mode */
+.post-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 5vh, 54px) clamp(16px, 6vw, 74px);
+  background: #000;
+  font: 13px/1.55 "Lucida Console", "Courier New", monospace;
+  color: #d9d9d9;
+  animation: crt-power-on .42s ease-out both;
+}
+.post-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .035) 0 1px,
+    transparent 1px 3px
+  );
+}
+.post-report { max-width: 62ch; }
+.post-report p { margin: 0; white-space: pre-wrap; }
+.post-spacer { height: 1.55em; }
+.post-memory { color: #fff; }
+.post-cursor {
+  display: inline-block;
+  width: .62em;
+  height: 1em;
+  margin-left: .35em;
+  vertical-align: -.14em;
+  background: #d9d9d9;
+  animation: post-blink 1s steps(1, end) infinite;
+}
+.post-hint {
+  margin: 0;
+  color: #8f8f8f;
+  font-size: 11px;
+}
+
+/* Branded splash, in the spirit of the XP boot screen */
+.boot-screen {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  background: radial-gradient(120% 90% at 50% 42%, #0b1220 0%, #000 72%);
+  animation: crt-power-on .38s ease-out both;
+}
+.boot-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.boot-stage > p {
+  margin: 0;
+  color: #b9c6da;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.boot-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: clamp(20px, 6vh, 52px);
+  text-align: center;
+}
+.boot-footer span {
+  font: italic 600 13px "Trebuchet MS", sans-serif;
+  color: #e8eef8;
+}
+.boot-footer small { color: #7d8ba1; font-size: 9px; }
 
 .startup-brand { display: flex; align-items: center; gap: 12px; }
 .startup-monogram {
@@ -1289,6 +1391,15 @@ a:focus-visible,
 
 @keyframes startup-slide { from { transform: translateX(-105px); } to { transform: translateX(145px); } }
 @keyframes login-glow { from { filter: brightness(.9); } to { filter: brightness(1.16); } }
+@keyframes post-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes startup-led-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+/* CRT waking up: bright horizontal flash, then settle */
+@keyframes crt-power-on {
+  0% { opacity: 0; transform: scaleY(.006); filter: brightness(3.4); }
+  45% { opacity: 1; transform: scaleY(.05); filter: brightness(2.2); }
+  75% { transform: scaleY(1); filter: brightness(1.3); }
+  100% { transform: scaleY(1); filter: brightness(1); }
+}
 
 @media (max-width: 900px) {
   .desktop-icons { grid-template-rows: repeat(8, 64px); }

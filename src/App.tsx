@@ -29,13 +29,15 @@ interface ContextMenuState {
 }
 
 const BOOT_SESSION_KEY = "shelvi-xp-boot-v2"
+/** How long the BIOS POST report stays on screen before the splash. */
+const POST_DURATION_MS = 2_450
 
 function initialOverlayMode(): OverlayMode {
   if (window.sessionStorage.getItem(BOOT_SESSION_KEY) === "complete")
     return null
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     return "login"
-  return "booting"
+  return "post"
 }
 
 export default function App() {
@@ -59,7 +61,7 @@ export default function App() {
   // Auto-boot implies sound: keeping this out of an effect keeps `runTransition`
   // stable, so the boot effect below is not re-run mid-transition.
   const [soundEnabled, setSoundEnabled] = useState(
-    () => initialOverlayMode() === "booting",
+    () => initialOverlayMode() === "post",
   )
   const playSystemSound = useSystemSounds(soundEnabled)
   const [previewProjectId, setPreviewProjectId] = useState(projects[0].id)
@@ -143,10 +145,10 @@ export default function App() {
   )
 
   // Manual entry (after a restart). Only records intent — the boot effect below
-  // owns the startup sound and the progress timing for every path.
+  // owns the POST report, the startup sound, and the progress timing.
   const startPortfolio = useCallback((withSound: boolean) => {
     setSoundEnabled(withSound)
-    setOverlayMode("booting")
+    setOverlayMode("post")
   }, [])
 
   const login = useCallback(() => {
@@ -188,17 +190,23 @@ export default function App() {
     [openApp],
   )
 
-  // Drive the automatic boot. Idempotent by design: the cleanup cancels the
-  // in-flight transition, so a StrictMode remount or a reload mid-boot restarts
-  // it instead of leaving the progress bar stuck forever.
+  // Drive the automatic boot: POST report, then the branded splash. Idempotent
+  // by design: the cleanup cancels the in-flight transition, so a StrictMode
+  // remount or a reload mid-boot restarts the stage instead of leaving the
+  // progress bar stuck forever.
   useEffect(() => {
-    if (overlayMode !== "booting") return
-    runTransition(
-      soundEnabled ? "startup" : null,
-      soundEnabled ? 4_200 : 850,
-      () => setOverlayMode("login"),
-      soundEnabled,
-    )
+    if (overlayMode === "post") {
+      runTransition(null, POST_DURATION_MS, () => setOverlayMode("booting"))
+    } else if (overlayMode === "booting") {
+      runTransition(
+        soundEnabled ? "startup" : null,
+        soundEnabled ? 4_200 : 1_400,
+        () => setOverlayMode("login"),
+        soundEnabled,
+      )
+    } else {
+      return
+    }
     return () => {
       transitionCleanupRef.current?.()
       transitionCleanupRef.current = null

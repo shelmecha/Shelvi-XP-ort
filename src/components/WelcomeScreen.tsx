@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react"
 import shelviPortrait from "../assets/shelvi-portrait.webp"
 
 export type WelcomeMode =
   | "startup"
+  | "post"
   | "booting"
   | "login"
   | "signing-in"
@@ -25,6 +27,76 @@ function PortfolioBrand() {
         <strong>portfolio<sup>XP</sup></strong>
       </div>
     </div>
+  )
+}
+
+/** Full installed memory reported by the POST screen, in KB. */
+const POST_MEMORY_KB = 524_288
+const POST_LINE_MS = 150
+
+const postLines = [
+  { text: "Luna Core BIOS v2.03  ·  RevOps Systems Edition" },
+  { text: "Copyright (C) 2001, Shelvi Portfolio Systems Inc." },
+  { spacer: true },
+  { text: "Main Processor      : RevOps Architect @ 3.20 GHz" },
+  { text: "Memory Test         :", memory: true },
+  { spacer: true },
+  { text: "Detecting IDE Primary Master   ... HUBSPOT-OPS-01" },
+  { text: "Detecting IDE Primary Slave    ... NOTION-DOCS-04" },
+  { text: "Detecting IDE Secondary Master ... AUTOMATION-RIG" },
+  { text: "Detecting IDE Secondary Slave  ... None" },
+  { spacer: true },
+  { text: "Verifying DMI Pool Data ......... OK" },
+  { text: "Booting from Hard Disk ..." },
+] as const
+
+/** Award-style POST screen that reveals its report line by line. */
+function BiosPost() {
+  const [shown, setShown] = useState(1)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setShown((count) => {
+        if (count >= postLines.length) {
+          window.clearInterval(timer)
+          return count
+        }
+        return count + 1
+      })
+    }, POST_LINE_MS)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <section
+      className="post-screen"
+      role="status"
+      aria-label="System power-on self test"
+    >
+      <div className="post-report">
+        {postLines.slice(0, shown).map((line, index) =>
+          "spacer" in line ? (
+            <div className="post-spacer" key={`gap-${index}`} aria-hidden="true" />
+          ) : (
+            <p key={line.text}>
+              {line.text}
+              {"memory" in line && (
+                <span className="post-memory">
+                  {" "}
+                  {POST_MEMORY_KB.toLocaleString("en-US")}K OK
+                </span>
+              )}
+              {index === shown - 1 && (
+                <span className="post-cursor" aria-hidden="true" />
+              )}
+            </p>
+          ),
+        )}
+      </div>
+      <p className="post-hint">
+        Press DEL to enter SETUP, F12 to select boot device
+      </p>
+    </section>
   )
 }
 
@@ -60,8 +132,12 @@ export function WelcomeScreen({
     )
   }
 
-  if (mode === "startup" || mode === "booting") {
-    const loading = mode === "booting"
+  if (mode === "post") {
+    return <BiosPost />
+  }
+
+  // Manual gate, reached after a restart: re-arms audio with a real click.
+  if (mode === "startup") {
     return (
       <section
         className="startup-screen"
@@ -69,32 +145,53 @@ export function WelcomeScreen({
         aria-modal="true"
         aria-label="Shelvi portfolio XP"
       >
+        <div className="startup-standby" aria-hidden="true">
+          <span className="startup-led" />
+          No signal — monitor on standby
+        </div>
         <PortfolioBrand />
         <p>RevOps systems edition</p>
-        <div
-          className={`startup-progress ${loading ? "is-running" : ""}`}
-          role="progressbar"
-          aria-label={loading ? "Starting Shelvi portfolio" : "Ready to start"}
-        >
-          <span /><span /><span />
+        <div className="startup-actions">
+          <button
+            type="button"
+            className="startup-primary"
+            autoFocus
+            onClick={() => onStart(true)}
+          >
+            Start with sound
+          </button>
+          <button type="button" onClick={() => onStart(false)}>
+            Continue silently
+          </button>
         </div>
-        {loading ? (
-          <small>Initializing portfolio services...</small>
-        ) : (
-          <div className="startup-actions">
-            <button
-              type="button"
-              className="startup-primary"
-              autoFocus
-              onClick={() => onStart(true)}
-            >
-              Start with sound
-            </button>
-            <button type="button" onClick={() => onStart(false)}>
-              Continue silently
-            </button>
+        <small>Boots like the real thing — POST, splash, then Welcome.</small>
+      </section>
+    )
+  }
+
+  if (mode === "booting") {
+    return (
+      <section
+        className="boot-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Starting Shelvi portfolio XP"
+      >
+        <div className="boot-stage">
+          <PortfolioBrand />
+          <p>Starting up...</p>
+          <div
+            className="startup-progress is-running"
+            role="progressbar"
+            aria-label="Starting Shelvi portfolio"
+          >
+            <span /><span /><span />
           </div>
-        )}
+        </div>
+        <footer className="boot-footer">
+          <span>Shelvi Portfolio Systems</span>
+          <small>RevOps Architect · Systems that run cleanly</small>
+        </footer>
       </section>
     )
   }
