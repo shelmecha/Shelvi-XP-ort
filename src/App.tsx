@@ -35,7 +35,7 @@ function initialOverlayMode(): OverlayMode {
     return null
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     return "login"
-  return "startup"
+  return "booting"
 }
 
 export default function App() {
@@ -190,6 +190,14 @@ export default function App() {
     },
     [openApp],
   )
+
+  useEffect(() => {
+    if (overlayMode === "booting" && window.sessionStorage.getItem(BOOT_SESSION_KEY) !== "booting-started") {
+      window.sessionStorage.setItem(BOOT_SESSION_KEY, "booting-started")
+      setSoundEnabled(true)
+      runTransition("startup", 4_200, () => setOverlayMode("login"), true)
+    }
+  }, [overlayMode, runTransition])
 
   return (
     <main
