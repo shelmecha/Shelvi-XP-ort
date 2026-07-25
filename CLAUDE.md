@@ -68,7 +68,13 @@ pnpm verify  # typecheck && test && build
 - **Local:** `C:\Users\Shelvi\Documents\GitHub\Shelvi XP ort\`
 - **GitHub:** `https://github.com/shelmecha/Shelvi-XP-ort`
 - **Vercel:** Auto-deploy on push to `master` at `https://shelvi-xp-portfolio.vercel.app/`
-- **Current:** 122 commits, full boot sequence with auto-play
+- **Branch trap:** All work lives on `master`. A stale `main` branch also exists on GitHub with
+  **unrelated history** (`f553ca5` "Initial commit", a Jul 2026 snapshot — not an ancestor of `master`).
+  Vercel's Production Branch was originally `main`, so pushes to `master` silently never deployed.
+  If a shipped change doesn't appear live, check the deployed bundle before re-debugging the code:
+  `curl -sI <site>` (compare `Last-Modified` to the commit date) and grep the served
+  `assets/index-*.js` for a string unique to the change. Do not merge `main` into `master`.
+- **Current:** 123 commits, full boot sequence with auto-play
 
 ## Next Plan (Tier 6+)
 
